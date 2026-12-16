@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Language of Love 2.0</title>
-<meta name="claude:search" content="An interactive 3D flower: a pink peony whose every petal, leaf and stem is built from the words I love you in about 45 languages. It grows in a cinematic sequence, then you can orbit it, tap words to read them, and add a message that becomes part of the bloom, dedicated For You. Dark mirror floor, glowing typography, optional synthesized sound.">
+<meta name="claude:search" content="An interactive 3D flower: a pink peony whose every petal, leaf and stem is built from the words I love you in about 45 languages. It grows in a cinematic sequence, then you can orbit it and tap words to read them. Dark mirror floor, glowing typography, optional synthesized sound.">
 <style>
 :root{--dockB:max(28px,calc(env(safe-area-inset-bottom,0px) + 18px));--dockH:52px;--ink:#fbeef2;--mut:#b79aa6;--pink:#ff5fa2;--glass:rgba(24,12,20,.55);--line:rgba(255,255,255,.14);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--ink:#fbeef2;--mut:#b79aa6}}
@@ -53,18 +53,14 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 <div id="tag"><b></b><span></span></div>
 <div id="intro"><div class="card glass">
 <h1>The language <i>of love</i></h1>
-<p class="s">A peony built only from the words “I love you”. Add a few words, and they grow into its heart.</p>
-<label for="ms">A short message</label><input id="ms" type="text" value="I will always be there for you." maxlength="48">
+<p class="s">A peony built only from the words “I love you”.</p>
 <div class="row"><input id="snd" type="checkbox" checked> <label for="snd" style="margin:0">Play with sound</label></div>
 <button class="btn" id="go">Grow the flower</button>
 </div></div>
 <div id="info" class="glass"><p class="t" id="iT"></p><small id="iL"></small><small id="iN"></small><small id="iR"></small>
 <button id="iC">Light up this language</button><button id="iX">Close</button></div>
 <div id="panel" class="glass">
-<h3 style="margin-top:0">For You</h3>
-<label for="pm">Message (inner petals)</label><input id="pm" type="text" maxlength="48">
-<label for="pc">Your own love sentence</label><input id="pc" type="text" maxlength="48" placeholder="Optional">
-<h3>Palette</h3><div class="chips" id="pal"></div>
+<h3 style="margin-top:0">Palette</h3><div class="chips" id="pal"></div>
 <h3>Look</h3>
 <label>Flower size</label><input type="range" id="sz" min=".7" max="1.3" step=".05" value="1">
 <label>Word density</label><input type="range" id="dn" min=".5" max="1.5" step=".1" value="1">
@@ -210,7 +206,7 @@ const PRESETS={
  'Sakura':{p:['#c06b8a','#f2a0bb','#f8c5d4','#fde0e8','#fff5f8'],c:['#fff8e0','#f8d9a8','#e9a0b8'],n:[1,.5,.75]}};
 const QUAL={low:{d:.18,dpr:1,dust:250},medium:{d:.35,dpr:1.5,dust:500},high:{d:.6,dpr:2,dust:800},ultra:{d:1,dpr:2,dust:1200}};
 const coarse=matchMedia('(pointer:coarse)').matches;
-const cfg={msg:'I will always be there for you.',custom:'',pal:'Eternal Rose',q:coarse?'medium':'high',size:1,dens:1,glow:1,dust:1,dur:40,orbit:true,langs:new Set(DATA.map(d=>d.lang))};
+const cfg={pal:'Eternal Rose',q:coarse?'medium':'high',size:1,dens:1,glow:1,dust:1,dur:40,orbit:true,langs:new Set(DATA.map(d=>d.lang))};
 const STEMC=new TH.CubicBezierCurve3(V(0,0,0),V(.75,2.2,-.4),V(-.6,4.25,0.4),V(.05,6,.12));
 const GOLD=137.50776*D2R;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -232,7 +228,7 @@ function buildAtlas(ents){
 /* ---------- drawing with sentences: invisible guide surfaces tell words where to stand ---------- */
 function buildFlower(ents,cfg){
  const rnd=mulberry(11),pal=PRESETS[cfg.pal],PET=stopsC(pal.p),CEN=stopsC(pal.c),dens=cfg.dens*QUAL[cfg.q].d;
- const base=ents.filter(e=>!e.cust),msgE=ents.filter(e=>e.role==='msg'||e.role==='own');
+ const base=ents;
  let bag=[];const fresh=()=>{const b=base.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[b[i],b[j]]=[b[j],b[i]]}bag.push(...b)};
  const pickBase=m=>{if(bag.length<24)fresh();for(let i=0;i<24;i++)if(bag[i].aspect<=m)return bag.splice(i,1)[0];return null};
  const A={p0:[],p1:[],t0:[],t1:[],n0:[],n1:[],uv:[],sh:[],fr:[],col:[],me:[]},cpu={pos:[],ent:[],comp:[]};
@@ -270,10 +266,10 @@ function buildFlower(ents,cfg){
    w=P.W*P.shape(u),Rw=Math.max(rho,.1)/Math.max(P.wrap[p],.05),al=clamp(v*w/Rw,-2.6,2.6),ea=V(Math.cos(P.th+al),0,Math.sin(P.th+al)),
    cup=P.cup[p]*w*v*v*(.4+.6*u)+.05*P.W*Math.sin(u*11+v*4+P.seed)*v*v*u;
    return er.clone().multiplyScalar(rho-Rw).addScaledVector(ea,Rw).add(V(0,y+P.lift,0)).addScaledVector(V(-Math.cos(a)*ea.x,Math.sin(a),-Math.cos(a)*ea.z),cup)}}
- function drawPetal(P,comp,palS,k,dB,oD){const S=petalFn(P),K=clamp(Math.round(2*P.W/(.09/Math.sqrt(Math.max(.2,dens)))),5,34),inner=k<.35;
+ function drawPetal(P,comp,palS,k,dB,oD){const S=petalFn(P),K=clamp(Math.round(2*P.W/(.09/Math.sqrt(Math.max(.2,dens)))),5,34);
   for(let j=0;j<K;j++){const v0=-1+(j+.5)*2/K;if(Math.abs(v0)>.999)continue;
    lay({line:(t,p)=>S(t,v0,p),nf:(t,p,T)=>T.clone().cross(S(t,v0+.02,p).sub(S(t,v0-.02,p))),t0:.03,t1:.985,hAt:t=>2*P.W*P.shape(t)/K*1.38,minH:.012,maxH:.13,
-    pick:m=>{if(comp===3&&inner&&msgE.length&&rnd()<.55){const e=msgE[Math.floor(rnd()*msgE.length)];if(e.aspect<=m)return e}return pickBase(m)},
+    pick:pickBase,
     deco:u=>{const c=lerpS(palS,.06+u*.78+Math.abs(v0)*.08+(rnd()-.5)*.12).multiplyScalar(.55+.45*clamp(u/.55,0,1));return{comp,col:c,delay:clamp(dB+u*.06+rnd()*.04,0,1),open:oD,sway:1}}})}}
  for(let i=0;i<5;i++)drawPetal({th:i/5*6.283+.3,r0:.3,L:1.05+rnd()*.2,W:.3,lift:-.12,seed:rnd()*6,shape:sepalShape,phi:[12,118+rnd()*10],bend:[-14,26],wrap:[.9,.2],cup:[.6,.3]},4,SEPP,.5,.16+rnd()*.06,rnd()*.04);
  const NP=60;
@@ -347,9 +343,7 @@ function makeDust(n){if(dust){scene.remove(dust);dust.geometry.dispose()}const p
  dust.frustumCulled=false;scene.add(dust)}
 function rebuild(){
  ents.forEach(e=>e);meshes.forEach(m=>{scene.remove(m);m.material.dispose()});if(F)F.geo.dispose();if(U.uMap.value)U.uMap.value.dispose();
- const langs=[...cfg.langs];ents=DATA.filter(d=>cfg.langs.has(d.lang)).map(d=>({...d}));
- const cu=(t,role,native)=>t.trim()&&ents.push({lang:'Your words',native,text:t.trim(),tr:'',en:'Your own words',cust:1,role,rtl:false});
- cu(cfg.msg,'msg','Your message');cu(cfg.custom,'own','Your sentence');
+ ents=DATA.filter(d=>cfg.langs.has(d.lang)).map(d=>({...d}));
  const names=[...new Set(ents.map(e=>e.lang))];ents.forEach(e=>e.li=names.indexOf(e.lang));
  U.uMap.value=buildAtlas(ents);F=buildFlower(ents,cfg);U.uNeon.value.set(...F.neon);
  const mk=mir=>{const u=mir?{...U,uMir:{value:1}}:U;const m=new TH.Mesh(F.geo,new TH.ShaderMaterial({uniforms:u,vertexShader:VERT,fragmentShader:FRAG,side:TH.DoubleSide}));m.frustumCulled=false;m.renderOrder=mir?1:2;scene.add(m);return m};
@@ -367,7 +361,7 @@ function frame(dt){
  if(playing){T+=Math.min(dt,.1);const ts=T*30/cfg.dur;setTL(ts);cs=camAt(ts);
   const st=Math.floor(U.uBloom.value*10);if(st>lastStep){lastStep=st;chime([523.25,659.25,783.99,880,1046.5][st%5],.05)}
   if(!revealed&&ts>23.5){revealed=true;[261.63,329.63,392,523.25].forEach((f,i)=>setTimeout(()=>chime(f,.07),i*220))}
-  $('#ded').style.opacity=clamp((ts-26)/3,0,1)*.9;
+  $('#ded').style.opacity=clamp((ts-12)/2,0,1)*(1-clamp((ts-19)/4,0,1))*.9;
   if(ts>=30){playing=false;free=true;user={r:cs.r,az:cs.az,el:cs.el,ty:3,tx:0,tz:0}}}
  else if(free){if(foc){const k=1-Math.exp(-dt*4);for(const q of['r','ty','tx','tz','el'])user[q]+=(foc[q]-user[q])*k;user.az+=wrap(foc.az-user.az)*k}else if(cfg.orbit&&!drag&&user.r>5)user.az+=dt*2.5;cs={...user,follow:0}}
  const head=STEMC.getPoint(U.uGrow.value);head.y+=.3+.5*U.uBud.value;const tgt=V(cs.tx||0,cs.ty,cs.tz||0).lerp(head,cs.follow);
@@ -419,7 +413,6 @@ function applyQ(){const q=QUAL[cfg.q],W=innerWidth,H=innerHeight;R.setPixelRatio
 addEventListener('resize',applyQ);
 let deb;function change(){clearTimeout(deb);deb=setTimeout(()=>{rebuild();applyQ()},350)}
 const bind=(id,fn)=>$(id).addEventListener('input',e=>fn(e.target));
-bind('#pm',e=>{cfg.msg=e.value;change()});bind('#pc',e=>{cfg.custom=e.value;change()});
 bind('#sz',e=>U.uSize.value=cfg.size=+e.value);bind('#dn',e=>{cfg.dens=+e.value;change()});bind('#gl',e=>U.uGlow.value=+e.value);
 bind('#pt',e=>{cfg.dust=+e.value;makeDust(Math.round(QUAL[cfg.q].dust*cfg.dust));if(!playing)dust.material.uniforms.uDust.value=cfg.dust});
 bind('#du',e=>{const f=T/cfg.dur;cfg.dur=+e.value;T=f*cfg.dur});bind('#ao',e=>cfg.orbit=e.checked);
@@ -434,11 +427,10 @@ $('#bC').onclick=()=>{if(free)resetFocus()};
 $('#bP').onclick=()=>{const p=$('#panel'),open=p.style.display!=='block';p.style.display=open?'block':'none';if(open&&innerWidth<720&&$('#info').style.display==='block')$('#iX').click()};
 $('#bS').onclick=sndToggle;
 $('#bM').onclick=()=>{document.body.classList.add('ui-off');cfg.orbit=true;if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(free)resetFocus();const back=()=>{document.body.classList.remove('ui-off');removeEventListener('keydown',kb)};const kb=e=>{if(e.key==='Escape')back()};addEventListener('keydown',kb);setTimeout(()=>canvas.addEventListener('dblclick',back,{once:true}),400)};
-$('#go').onclick=()=>{cfg.msg=$('#ms').value;$('#pm').value=cfg.msg;if($('#snd').checked)audioOn();sndUI();
+$('#go').onclick=()=>{if($('#snd').checked)audioOn();sndUI();
  $('#intro').style.opacity=0;setTimeout(()=>$('#intro').remove(),1300);rebuild();play()};
 $('#ql').value=cfg.q;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#err').style.display='flex'});
 canvas.addEventListener('webglcontextrestored',()=>{$('#err').style.display='none';rebuild();applyQ()});
 try{applyQ();rebuild();setTL(0);let last=performance.now();R.setAnimationLoop(()=>{const n=performance.now();frame((n-last)/1000);last=n})}catch(e){$('#err').style.display='flex'}
-$('#pm').value=cfg.msg;
 </script></body></html>
