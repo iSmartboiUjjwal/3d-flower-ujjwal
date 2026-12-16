@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Language of Love 2.0</title>
-<meta name="claude:search" content="An interactive 3D flower: a pink peony whose every petal, leaf and stem is built from the words I love you in over 100 languages. It grows in a cinematic sequence timed to two music tracks and is fully open at 18 seconds, then an Auto Mode glides between nearby words while you can orbit it, tap words to read them, and add a message that becomes part of the bloom, dedicated For You. Dark mirror floor, glowing typography.">
+<meta name="claude:search" content="An interactive 3D flower: a pink peony whose every petal, leaf and stem is built from the words I love you in over 100 languages. It grows in a cinematic sequence timed to two music tracks and is fully open at 18 seconds, then an Auto Mode glides between nearby words while you can orbit it, tap words to read them, dedicated For You. Dark mirror floor, glowing typography.">
 <style>
 :root{--dockB:max(28px,calc(env(safe-area-inset-bottom,0px) + 18px));--dockH:52px;--ink:#fbeef2;--mut:#b79aa6;--pink:#ff5fa2;--glass:rgba(24,12,20,.55);--line:rgba(255,255,255,.14);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root{--ink:#fbeef2;--mut:#b79aa6}}
@@ -70,8 +70,7 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 <div id="tag"><b></b><span></span></div>
 <div id="intro"><div class="card glass">
 <h1>The language <i>of love</i></h1>
-<p class="s">A peony built only from the words “I love you”. Add a few words, and they grow into its heart.</p>
-<label for="ms">A short message</label><input id="ms" type="text" value="I will always be there for you." maxlength="48">
+<p class="s">A peony built only from the words “I love you”.</p>
 <div class="row"><input id="snd" type="checkbox" checked> <label for="snd" style="margin:0">Play with sound</label></div>
 <button class="btn" id="go">Grow the flower</button>
 </div></div>
@@ -80,7 +79,6 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:2px solid v
 <button id="iC">Light up this language</button><button id="iX">Close</button></div>
 <div id="panel" class="glass">
 <h3 style="margin-top:0">For You</h3>
-<label for="pm">Message (inner petals)</label><input id="pm" type="text" maxlength="48">
 <label for="pc">Your own love sentence</label><input id="pc" type="text" maxlength="48" placeholder="Optional">
 <h3>Palette</h3><div class="chips" id="pal"></div>
 <h3>Look</h3>
@@ -228,7 +226,7 @@ const PRESETS={
  'Sakura':{p:['#c06b8a','#f2a0bb','#f8c5d4','#fde0e8','#fff5f8'],c:['#fff8e0','#f8d9a8','#e9a0b8'],n:[1,.5,.75]}};
 const QUAL={low:{d:.18,dpr:1,dust:250},medium:{d:.35,dpr:1.5,dust:500},high:{d:.6,dpr:2,dust:800},ultra:{d:1,dpr:2,dust:1200}};
 const coarse=matchMedia('(pointer:coarse)').matches;
-const cfg={msg:'I will always be there for you.',custom:'',pal:'Eternal Rose',q:coarse?'medium':'high',size:1,dens:1,glow:1,dust:1,orbit:true,langs:new Set(DATA.map(d=>d.lang))};
+const cfg={msg:'',custom:'',pal:'Eternal Rose',q:coarse?'medium':'high',size:1,dens:1,glow:1,dust:1,orbit:true,langs:new Set(DATA.map(d=>d.lang))};
 const STEMC=new TH.CubicBezierCurve3(V(0,0,0),V(.75,2.2,-.4),V(-.6,4.25,0.4),V(.05,6,.12));
 const GOLD=137.50776*D2R;
 function mulberry(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -368,7 +366,7 @@ function rebuild(){
  ents.forEach(e=>e);meshes.forEach(m=>{scene.remove(m);m.material.dispose()});if(F)F.geo.dispose();if(U.uMap.value)U.uMap.value.dispose();
  const langs=[...cfg.langs];ents=DATA.filter(d=>cfg.langs.has(d.lang)).map(d=>({...d}));
  const cu=(t,role,native)=>t.trim()&&ents.push({lang:'Your words',native,text:t.trim(),tr:'',en:'Your own words',cust:1,role,rtl:false});
- cu(cfg.msg,'msg','Your message');cu(cfg.custom,'own','Your sentence');
+ cu(cfg.custom,'own','Your sentence');
  const names=[...new Set(ents.map(e=>e.lang))];ents.forEach(e=>e.li=names.indexOf(e.lang));
  U.uMap.value=buildAtlas(ents);F=buildFlower(ents,cfg);U.uNeon.value.set(...F.neon);
  const mk=mir=>{const u=mir?{...U,uMir:{value:1}}:U;const m=new TH.Mesh(F.geo,new TH.ShaderMaterial({uniforms:u,vertexShader:VERT,fragmentShader:FRAG,side:TH.DoubleSide}));m.frustumCulled=false;m.renderOrder=mir?1:2;scene.add(m);return m};
@@ -564,7 +562,7 @@ function applyQ(){const q=QUAL[cfg.q],W=innerWidth,H=innerHeight;R.setPixelRatio
 addEventListener('resize',applyQ);
 let deb;function change(){clearTimeout(deb);deb=setTimeout(()=>{rebuild();applyQ()},350)}
 const bind=(id,fn)=>$(id).addEventListener('input',e=>fn(e.target));
-bind('#pm',e=>{cfg.msg=e.value;change()});bind('#pc',e=>{cfg.custom=e.value;change()});
+bind('#pc',e=>{cfg.custom=e.value;change()});
 bind('#sz',e=>U.uSize.value=cfg.size=+e.value);bind('#dn',e=>{cfg.dens=+e.value;change()});bind('#gl',e=>U.uGlow.value=+e.value);
 bind('#pt',e=>{cfg.dust=+e.value;makeDust(Math.round(QUAL[cfg.q].dust*cfg.dust));if(!playing)dust.material.uniforms.uDust.value=cfg.dust});
 bind('#ao',e=>cfg.orbit=e.checked);
@@ -580,11 +578,10 @@ $('#bC').onclick=()=>{if(free)resetFocus()};
 $('#bP').onclick=()=>{const p=$('#panel'),open=p.style.display!=='block';p.style.display=open?'block':'none';if(open&&innerWidth<720&&$('#info').style.display==='block')$('#iX').click()};
 $('#bS').onclick=sndToggle;
 $('#bM').onclick=()=>{document.body.classList.add('ui-off');cfg.orbit=true;if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});if(free)resetFocus();const back=()=>{document.body.classList.remove('ui-off');removeEventListener('keydown',kb)};const kb=e=>{if(e.key==='Escape')back()};addEventListener('keydown',kb);setTimeout(()=>canvas.addEventListener('dblclick',back,{once:true}),400)};
-$('#go').onclick=()=>{cfg.msg=$('#ms').value;$('#pm').value=cfg.msg;AU.on=$('#snd').checked;sndUI();
+$('#go').onclick=()=>{AU.on=$('#snd').checked;sndUI();
  $('#intro').style.opacity=0;setTimeout(()=>$('#intro').remove(),1300);begin()};
 $('#ql').value=cfg.q;
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();$('#err').style.display='flex'});
 canvas.addEventListener('webglcontextrestored',()=>{$('#err').style.display='none';rebuild();applyQ()});
 try{applyQ();rebuild();setTL(0);let last=performance.now();R.setAnimationLoop(()=>{const n=performance.now();frame((n-last)/1000);last=n})}catch(e){$('#err').style.display='flex'}
-$('#pm').value=cfg.msg;
 </script></body></html>
